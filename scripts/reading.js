@@ -1348,11 +1348,14 @@ function applyScale(animation = true, scale = 1, center = false, zoomOut = false
 
 	settings.set('readingStartPrevZoom', scale);
 
-	if(dom?.history?.mainPath)
+	if(config.readingStartWithPrevZoomPerFile && dom?.history?.mainPath)
 	{
-		const perFileZoom = Object.assign({}, config.readingPerFileZoom || {});
-		perFileZoom[dom.history.mainPath] = scale;
-		settings.set('readingPerFileZoom', perFileZoom);
+		const key = relative.path(dom.history.mainPath);
+
+		if(scale === 1 && !config.readingStartWithPrevZoom)
+			storage.deleteKey('readingPerFileZoom', key);
+		else
+			storage.setKey('readingPerFileZoom', key, scale);
 	}
 
 	let animationDurationS = ((animation) ? _config.readingViewSpeed : 0);
@@ -1962,8 +1965,21 @@ function startWithPrevZoom(animation = true, apply = true, center = true)
 	if(restoringTabState)
 		return;
 
-	const savedFileScale = dom?.history?.mainPath && config.readingPerFileZoom ? config.readingPerFileZoom[dom.history.mainPath] : undefined;
-	const scale = typeof savedFileScale === 'number' ? savedFileScale : (config.readingStartWithPrevZoom ? config.readingStartPrevZoom : 1);
+	let scale = 1;
+
+	if(config.readingStartWithPrevZoomPerFile && dom?.history?.mainPath)
+	{
+		const savedFileScale = storage.getKey('readingPerFileZoom', relative.path(dom.history.mainPath));
+
+		if(typeof savedFileScale === 'number')
+			scale = savedFileScale;
+		else if(config.readingStartWithPrevZoom)
+			scale = config.readingStartPrevZoom;
+	}
+	else if(config.readingStartWithPrevZoom)
+	{
+		scale = config.readingStartPrevZoom;
+	}
 
 	if(!scale || scale === 1)
 		return;
