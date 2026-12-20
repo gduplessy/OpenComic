@@ -16,6 +16,17 @@
 
 </div>
 
+## Changes in This Fork
+
+This is a personal fork of the awesome [ollm/OpenComic](https://github.com/ollm/OpenComic) project with a few bug fixes and reading-flow improvements for image-heavy comic and webtoon EPUBs (also proposed upstream in [PR #737](https://github.com/ollm/OpenComic/pull/737)):
+
+- **Multi-image EPUB extraction (`scripts/ebook/epub.js`)**: Assigns unique sequential filenames per image (preserving section order) in `readEpubImages()` so EPUBs that bundle multiple images inside a single HTML chapter no longer overwrite each other on extraction.
+- **Reliable zoom drag-to-pan (`scripts/reading.js`)**: Checks primary mouse button state in `pointermove` and listens to `pointerup`, `pointercancel`, and `blur` alongside `mouseup` so zoomed drag-panning never gets stuck if a `mouseup` event is missed.
+- **Mouse wheel capture fix (`scripts/shortcuts/mouse-wheel.js`)**: Fixes a `#captute` / `options.captute` typo in `MouseWheel` so `{ capture: true }` works as intended.
+- **Compact sidebar thumbnails for tall strips (`scripts/reading/sidebar.js`)**: Caps sidebar thumbnail height at `120px` (top-aligned with `object-fit: cover`) and aligns scroll-position calculations so tall vertical comic/webtoon pages remain easy to browse in the sidebar.
+- **Per-file saved zoom (`scripts/reading.js`)**: Stores and restores zoom scale per file (`config.readingPerFileZoom`) so each comic or EPUB remembers its own preferred zoom level across sessions.
+- **Hover-aware wheel scrolling while zoomed (`scripts/shortcuts/mouse-wheel.js`, `scripts/reading.js`)**: In slide view when zoomed in, scrolling the mouse wheel over the image pans vertically through the page and automatically advances to the next/previous page once you reach the bottom or top edge; scrolling outside the image flips pages directly, and `Ctrl + Wheel` zooms anywhere.
+
 ## Screenshot
 
 ![Screenshot](https://raw.githubusercontent.com/ollm/OpenComic/master/images/screenshots/main.png "Screenshot")
